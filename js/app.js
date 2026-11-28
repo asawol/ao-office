@@ -1,5 +1,5 @@
 /* ─────────────────────────────────────────────
-   아사월 시청 — app.js
+   아사월 비서실 — app.js
    지방 시청 청사 3D: 부서 현황 · 회의실 · 부서 · 결재현황 · 지시메모
    실시간 동기화: js/net.js (MQTT) + BroadcastChannel, 저장: localStorage
    ───────────────────────────────────────────── */
@@ -399,10 +399,10 @@
   function renderChrome() {
     var n = activeParts().length;
     var sub = $('#brandSub');
-    if (sub) sub.textContent = '시청 비서실 · ' + (n ? n + '개 부서 근무 중' : '전 부서 퇴근');
+    if (sub) sub.textContent = (n ? n + '개 부서 근무 중' : '전 부서 퇴근');
     var mark = $('#brandMark');
-    if (mark) mark.textContent = '市';
-    document.title = '아사월 시청 · 비서실';
+    if (mark) mark.textContent = 'A';
+    document.title = '아사월 비서실';
   }
 
   function renderCurrent() {
@@ -471,7 +471,7 @@
           '<div class="map" id="map">' +
             '<picture>' +
               '<source srcset="assets/office-diorama.webp" type="image/webp" />' +
-              '<img src="assets/office-diorama.jpg" srcset="assets/office-diorama@700.jpg 700w, assets/office-diorama.jpg 1402w" sizes="(min-width: 900px) 700px, 100vw" width="1402" height="1122" alt="아사월 시청 3D 아이소메트릭 청사" fetchpriority="high" decoding="async" />' +
+              '<img src="assets/office-diorama.jpg" srcset="assets/office-diorama@700.jpg 700w, assets/office-diorama.jpg 1402w" sizes="(min-width: 900px) 700px, 100vw" width="1402" height="1122" alt="아사월 비서실 3D 아이소메트릭 청사" fetchpriority="high" decoding="async" />' +
             '</picture>' +
             pinsHTML() +
             '<div class="bubble" id="mapBubble"></div>' +
