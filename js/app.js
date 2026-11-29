@@ -6,8 +6,8 @@
 (function () {
   'use strict';
 
-  var LS_KEY = 'cityhall-office-v7';
-  var LEGACY_KEYS = ['cityhall-office-v6', 'cityhall-office-v5', 'cream-office-v4'];
+  var LS_KEY = 'cityhall-office-v8';
+  var LEGACY_KEYS = ['cityhall-office-v7', 'cityhall-office-v6', 'cityhall-office-v5', 'cream-office-v4'];
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 
@@ -39,20 +39,20 @@
   var DEFAULT_PARTS = [
     { id: 'chief', name: '크림', role: '비서실장', zone: '비서실', accent: '#e85aa6', on: true,
       status: '시장님 지시를 기다리는 중', line: '오늘 일정과 결재 서류는 제가 정리해 두겠습니다.', anchor: [53, 18] },
-    { id: 'plan', name: '모아', role: '기획실장', zone: '기획실', accent: '#5b76e8', on: true,
+    { id: 'plan', name: '모아', role: '기획전략실장', zone: '기획전략실', accent: '#5b76e8', on: true,
       status: '내년 예산안 검토 중', line: '추경 예산안은 이번 주 안에 정리해 올리겠습니다.', anchor: [31, 47] },
-    { id: 'dev', name: '코다', role: '정보화 주무관', zone: '정보화과', accent: '#e9932f', on: true,
+    { id: 'dev', name: '코다', role: '디지털정보실 주무관', zone: '디지털정보실', accent: '#e9932f', on: true,
       status: '시 홈페이지 개편 자료 조사 중', line: '민원 시스템 점검 결과는 오후에 보고드리겠습니다.', anchor: [47, 53] },
-    { id: 'ops', name: '하루', role: '총무과장', zone: '총무과', accent: '#2aa98a', on: true,
+    { id: 'ops', name: '하루', role: '행정지원실장', zone: '행정지원실', accent: '#2aa98a', on: true,
       status: '청사 시설과 의전 준비 중', line: '회의 준비와 방문객 안내는 제가 챙겼습니다.', anchor: [64, 44] }
   ];
 
   var SPACES = [
     { id: 'chief', label: '비서실', x: 52, y: 40.5, kind: 'part', name: '비서실' },
     { id: 'meeting', label: '회의실', x: 20.5, y: 43, kind: 'room' },
-    { id: 'plan', label: '기획실', x: 30, y: 69.5, kind: 'part' },
-    { id: 'dev', label: '정보화과', x: 48.5, y: 60, kind: 'part' },
-    { id: 'ops', label: '총무과', x: 64.5, y: 51, kind: 'part' },
+    { id: 'plan', label: '기획전략실', x: 30, y: 69.5, kind: 'part' },
+    { id: 'dev', label: '디지털정보실', x: 48.5, y: 60, kind: 'part' },
+    { id: 'ops', label: '행정지원실', x: 64.5, y: 51, kind: 'part' },
     { id: 'lounge', label: '휴게실', x: 77.5, y: 71.5, kind: 'room' }
   ];
 
@@ -77,7 +77,7 @@
     chief: [
       '네, 시장님. 제가 먼저 정리해서 올려두겠습니다.',
       '확인했습니다. 부서별 우선순위를 정해 진행하겠습니다.',
-      '기획실·정보화과·총무과 모두 움직이고 있습니다. 마무리되는 대로 보고드리겠습니다.',
+      '기획전략실·디지털정보실·행정지원실 모두 움직이고 있습니다. 마무리되는 대로 보고드리겠습니다.',
       '필요한 부분만 짚어 주시면 나머지는 제가 맞춰 두겠습니다.',
       '오늘은 제가 먼저 챙기고, 결재가 필요한 것만 올리겠습니다.'
     ],
@@ -114,19 +114,27 @@
   var ROLE_MAP = {
     '지휘': { role: '비서실장', zone: '비서실' },
     '지휘실': { role: '비서실장', zone: '비서실' },
-    '기획·일정': { role: '기획실장', zone: '기획실' },
-    '기획조정실': { role: '기획실장', zone: '기획실' },
-    '기획조정과': { role: '기획실장', zone: '기획실' },
-    '기획예산과장': { role: '기획실장', zone: '기획실' },
-    '기획예산과': { role: '기획실장', zone: '기획실' },
-    '기획실': { role: '기획실장', zone: '기획실' },
-    '개발·리서치': { role: '정보화 주무관', zone: '정보화과' },
-    '정보통신과': { role: '정보화 주무관', zone: '정보화과' },
-    '정보화과장': { role: '정보화 주무관', zone: '정보화과' },
-    '정보화과': { role: '정보화 주무관', zone: '정보화과' },
-    '총무·운영': { role: '총무과장', zone: '총무과' },
-    '운영지원과장': { role: '총무과장', zone: '총무과' },
-    '운영지원과': { role: '총무과장', zone: '총무과' }
+    '기획·일정': { role: '기획전략실장', zone: '기획전략실' },
+    '기획조정실': { role: '기획전략실장', zone: '기획전략실' },
+    '기획조정과': { role: '기획전략실장', zone: '기획전략실' },
+    '기획예산과장': { role: '기획전략실장', zone: '기획전략실' },
+    '기획예산과': { role: '기획전략실장', zone: '기획전략실' },
+    '기획실장': { role: '기획전략실장', zone: '기획전략실' },
+    '기획실': { role: '기획전략실장', zone: '기획전략실' },
+    '기획전략실': { role: '기획전략실장', zone: '기획전략실' },
+    '개발·리서치': { role: '디지털정보실 주무관', zone: '디지털정보실' },
+    '정보통신과': { role: '디지털정보실 주무관', zone: '디지털정보실' },
+    '정보통신과장': { role: '디지털정보실 주무관', zone: '디지털정보실' },
+    '정보화과장': { role: '디지털정보실 주무관', zone: '디지털정보실' },
+    '정보화 주무관': { role: '디지털정보실 주무관', zone: '디지털정보실' },
+    '정보화과': { role: '디지털정보실 주무관', zone: '디지털정보실' },
+    '디지털정보실': { role: '디지털정보실 주무관', zone: '디지털정보실' },
+    '총무·운영': { role: '행정지원실장', zone: '행정지원실' },
+    '운영지원과장': { role: '행정지원실장', zone: '행정지원실' },
+    '운영지원과': { role: '행정지원실장', zone: '행정지원실' },
+    '총무과장': { role: '행정지원실장', zone: '행정지원실' },
+    '총무과': { role: '행정지원실장', zone: '행정지원실' },
+    '행정지원실': { role: '행정지원실장', zone: '행정지원실' }
   };
 
   /* 화면 문구에 남은 옛 부서·공간 이름. 앞의 것부터 바꾸어 짧은 이름이 긴 이름을 가르지 않게 합니다. */
@@ -134,11 +142,22 @@
     ['간부회의실', '회의실'],
     ['민원·휴게실', '휴게실'],
     ['민원휴게실', '휴게실'],
-    ['기획예산과장', '기획실장'],
-    ['기획예산과', '기획실'],
-    ['정보통신과', '정보화과'],
-    ['운영지원과장', '총무과장'],
-    ['운영지원과', '총무과']
+    ['기획예산과장', '기획전략실장'],
+    ['기획예산과', '기획전략실'],
+    ['기획조정실', '기획전략실'],
+    ['기획조정과', '기획전략실'],
+    ['기획실장', '기획전략실장'],
+    ['기획실', '기획전략실'],
+    ['정보통신과장', '디지털정보실 주무관'],
+    ['정보통신과', '디지털정보실'],
+    ['정보화과장', '디지털정보실 주무관'],
+    ['정보화 주무관', '디지털정보실 주무관'],
+    ['정보화과', '디지털정보실'],
+    ['운영지원과장', '행정지원실장'],
+    ['운영지원과', '행정지원실'],
+    ['총무과장', '행정지원실장'],
+    ['총무과', '행정지원실'],
+    ['총무·운영', '행정지원실장']
   ];
 
   function renameText(s) {
@@ -663,12 +682,12 @@
 
   function openAddPart(editId) {
     var p = editId ? partById(editId) : null;
-    var roles = ['기획실장', '정보화 주무관', '총무과장', '공보담당관', '민원응대팀', '정책연구관'];
+    var roles = ['기획전략실장', '디지털정보실 주무관', '행정지원실장', '공보담당관', '민원응대팀', '정책연구관'];
     openSheet(p ? 'AI 공무원 인사기록' : 'AI 공무원 임명',
       '<div class="field"><label for="apName">이름</label>' +
         '<input id="apName" maxlength="10" placeholder="예: 모아" value="' + esc(p ? p.name : '') + '" /></div>' +
       '<div class="field"><label for="apRole">소속 · 직위</label>' +
-        '<input id="apRole" maxlength="16" placeholder="예: 기획실장" value="' + esc(p ? p.role : '') + '" list="roleList" />' +
+        '<input id="apRole" maxlength="16" placeholder="예: 기획전략실장" value="' + esc(p ? p.role : '') + '" list="roleList" />' +
         '<datalist id="roleList">' + roles.map(function (r) { return '<option value="' + r + '">'; }).join('') + '</datalist></div>' +
       '<div class="field"><label for="apStatus">지금 하는 일</label>' +
         '<input id="apStatus" maxlength="40" placeholder="예: 내년 예산안 검토 중" value="' + esc(p ? p.status : '') + '" /></div>' +
@@ -1257,12 +1276,12 @@
   /* ── boot ──────────────────────────────── */
   if (S.chat.length === 0) {
     S.chat.push({
-      id: uid(), mine: false, name: '모아', role: '기획실장', accent: '#5b76e8',
+      id: uid(), mine: false, name: '모아', role: '기획전략실장', accent: '#5b76e8',
       text: '시장님, 이번 주 일정표 정리해서 올려두었습니다. 확인해 보시겠습니까?',
       at: Date.now() - 42e5
     });
     S.chat.push({
-      id: uid(), mine: false, name: '하루', role: '총무과장', accent: '#2aa98a',
+      id: uid(), mine: false, name: '하루', role: '행정지원실장', accent: '#2aa98a',
       text: '회의 준비와 다과는 완료했습니다. 더 필요하신 것 있으면 말씀해 주십시오.',
       at: Date.now() - 18e5
     });
