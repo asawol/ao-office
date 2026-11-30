@@ -1,13 +1,13 @@
 /* ─────────────────────────────────────────────
    아사월 비서실 — app.js
-   지방 시청 청사 3D: 부서 현황 · 회의실 · 부서 · 결재현황 · 지시메모
+   아사월 비서실 3D: 부서 현황 · 회의실 · 부서 · 결재현황 · 지시메모
    실시간 동기화: js/net.js (MQTT) + BroadcastChannel, 저장: localStorage
    ───────────────────────────────────────────── */
 (function () {
   'use strict';
 
-  var LS_KEY = 'cityhall-office-v8';
-  var LEGACY_KEYS = ['cityhall-office-v7', 'cityhall-office-v6', 'cityhall-office-v5', 'cream-office-v4'];
+  var LS_KEY = 'cityhall-office-v9';
+  var LEGACY_KEYS = ['cityhall-office-v8', 'cityhall-office-v7', 'cityhall-office-v6', 'cityhall-office-v5', 'cream-office-v4'];
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 
@@ -38,13 +38,13 @@
 
   var DEFAULT_PARTS = [
     { id: 'chief', name: '크림', role: '비서실장', zone: '비서실', accent: '#e85aa6', on: true,
-      status: '시장님 지시를 기다리는 중', line: '오늘 일정과 결재 서류는 제가 정리해 두겠습니다.', anchor: [53, 18] },
+      status: '대표님 지시를 기다리는 중', line: '오늘 일정과 결재 서류는 제가 정리해 두겠습니다.', anchor: [53, 18] },
     { id: 'plan', name: '모아', role: '기획전략실장', zone: '기획전략실', accent: '#5b76e8', on: true,
-      status: '내년 예산안 검토 중', line: '추경 예산안은 이번 주 안에 정리해 올리겠습니다.', anchor: [31, 47] },
+      status: '이번 주 핵심 일정과 우선순위 정리 중', line: '이번 주 일정과 할 일, 우선순위대로 정리해 올리겠습니다.', anchor: [31, 47] },
     { id: 'dev', name: '코다', role: '디지털정보실 주무관', zone: '디지털정보실', accent: '#e9932f', on: true,
-      status: '시 홈페이지 개편 자료 조사 중', line: '민원 시스템 점검 결과는 오후에 보고드리겠습니다.', anchor: [47, 53] },
+      status: '비서실 시스템 연동과 자동화 점검 중', line: '비서실 시스템 점검 결과는 오후에 보고드리겠습니다.', anchor: [47, 53] },
     { id: 'ops', name: '하루', role: '행정지원실장', zone: '행정지원실', accent: '#2aa98a', on: true,
-      status: '청사 시설과 의전 준비 중', line: '회의 준비와 방문객 안내는 제가 챙겼습니다.', anchor: [64, 44] }
+      status: '비서실 운영 지원과 손님 응대 준비 중', line: '회의 준비와 방문객 안내는 제가 챙겼습니다.', anchor: [64, 44] }
   ];
 
   var SPACES = [
@@ -59,7 +59,7 @@
   var ROOMS = {
     meeting: {
       title: '회의실',
-      desc: '시장님과 부서장이 마주 앉는 회의실. 여기서 정한 일은 회의실 탭 대화로 바로 이어집니다.',
+      desc: '대표님과 부서장이 마주 앉는 회의실. 여기서 정한 일은 회의실 탭 대화로 바로 이어집니다.',
       status: '예약 없음 · 바로 사용할 수 있습니다',
       action: '회의실로 가기',
       prefill: ''
@@ -75,7 +75,7 @@
 
   var REPLIES = {
     chief: [
-      '네, 시장님. 제가 먼저 정리해서 올려두겠습니다.',
+      '네, 대표님. 제가 먼저 정리해서 올려두겠습니다.',
       '확인했습니다. 부서별 우선순위를 정해 진행하겠습니다.',
       '기획전략실·디지털정보실·행정지원실 모두 움직이고 있습니다. 마무리되는 대로 보고드리겠습니다.',
       '필요한 부분만 짚어 주시면 나머지는 제가 맞춰 두겠습니다.',
@@ -83,21 +83,21 @@
     ],
     plan: [
       '일정 정리해서 보고드리겠습니다. 내일 오전에 한 번 더 확인하겠습니다.',
-      '이번 주 핵심은 화요일 회의와 목요일 시의회 보고입니다.',
-      '회의는 오후 2시로 잡아둘까요? 시장님 편한 시간 알려 주십시오.',
+      '이번 주 핵심은 화요일 회의와 목요일 주간 보고입니다.',
+      '회의는 오후 2시로 잡아둘까요? 대표님 편한 시간 알려 주십시오.',
       '안건은 세 건으로 추렸습니다. 나머지는 다음 주로 넘겼습니다.',
       '비는 시간은 목요일 오전입니다. 그때 몰아서 잡아도 됩니다.'
     ],
     dev: [
-      '민원 시스템 점검 결과 정리 중입니다. 초안은 오후에 올리겠습니다.',
-      '시 홈페이지 개편 자료는 거의 다 됐습니다. 마지막 검수만 남았습니다.',
+      '비서실 시스템 점검 결과 정리 중입니다. 초안은 오후에 올리겠습니다.',
+      '비서실 안내 페이지 개편 자료는 거의 다 됐습니다. 마지막 검수만 남았습니다.',
       '이번 안건은 기술적으로는 문제 없어 보입니다. 일정만 확인하면 됩니다.',
       '관련 자료 링크 모아 두었습니다. 필요하실 때 말씀해 주십시오.',
-      '타 지자체 사례 두 건 찾았습니다. 짧게 요약해서 붙여두겠습니다.'
+      '다른 비서실 사례 두 건 찾았습니다. 짧게 요약해서 붙여두겠습니다.'
     ],
     ops: [
-      '청사 시설과 회의실 준비는 제가 챙겼습니다. 빠진 건 없습니다.',
-      '시장님 집무실 주변 정리해 두었습니다. 결재 서류는 책상 위에 있습니다.',
+      '비서실 시설과 회의실 준비는 제가 챙겼습니다. 빠진 건 없습니다.',
+      '대표님 집무실 주변 정리해 두었습니다. 결재 서류는 책상 위에 있습니다.',
       '방문객 안내는 오후 4시쯤 마무리됩니다. 끝나면 보고드리겠습니다.',
       '다음 주 외부 행사 준비물 목록 확인해 두겠습니다.',
       '다과와 의전 물품은 내일 오전에 채워두겠습니다.'
@@ -105,12 +105,12 @@
   };
 
   var GREET_REPLIES = [
-    '네, 시장님. 말씀하십시오.',
-    '시장님, 부서 모두 자리하고 있습니다.',
+    '네, 대표님. 말씀하십시오.',
+    '대표님, 부서 모두 자리하고 있습니다.',
     '부르셨습니까. 바로 확인하겠습니다.'
   ];
 
-  /* 옛 이름 → 지금 시청 직위·부서. 회사 시절 이름과 중간에 저장된 이름을 모두 받아냅니다. */
+  /* 옛 이름 → 지금 비서실 직위·부서. 회사 시절 이름과 중간에 저장된 이름을 모두 받아냅니다. */
   var ROLE_MAP = {
     '지휘': { role: '비서실장', zone: '비서실' },
     '지휘실': { role: '비서실장', zone: '비서실' },
@@ -134,11 +134,27 @@
     '운영지원과': { role: '행정지원실장', zone: '행정지원실' },
     '총무과장': { role: '행정지원실장', zone: '행정지원실' },
     '총무과': { role: '행정지원실장', zone: '행정지원실' },
-    '행정지원실': { role: '행정지원실장', zone: '행정지원실' }
+    '행정지원실': { role: '행정지원실장', zone: '행정지원실' },
+    '공보담당관': { role: '홍보담당', zone: '행정지원실' },
+    '민원응대팀': { role: '손님응대 담당', zone: '행정지원실' },
+    '정책연구관': { role: '자료조사 담당', zone: '디지털정보실' }
   };
 
   /* 화면 문구에 남은 옛 부서·공간 이름. 앞의 것부터 바꾸어 짧은 이름이 긴 이름을 가르지 않게 합니다. */
   var TEXT_MAP = [
+    ['시장님', '대표님'],
+    ['내년 예산안 검토 중', '이번 주 핵심 일정과 우선순위 정리 중'],
+    ['시 홈페이지 개편 자료 조사 중', '비서실 시스템 연동과 자동화 점검 중'],
+    ['청사 시설과 의전 준비 중', '비서실 운영 지원과 손님 응대 준비 중'],
+    ['시 홈페이지 개편 자료', '비서실 안내 페이지 개편 자료'],
+    ['민원 시스템 점검 결과는', '비서실 시스템 점검 결과는'],
+    ['추경 예산안은 이번 주 안에 정리해 올리겠습니다.', '이번 주 일정과 할 일, 우선순위대로 정리해 올리겠습니다.'],
+    ['AI 공무원', 'AI 직원'],
+    ['청사 공간', '비서실 공간'],
+    ['청사 코드', '비서실 코드'],
+    ['청사 핀', '공간 핀'],
+    ['이 청사', '이 비서실'],
+    ['같은 청사', '같은 비서실'],
     ['간부회의실', '회의실'],
     ['민원·휴게실', '휴게실'],
     ['민원휴게실', '휴게실'],
@@ -227,7 +243,7 @@
     return chat;
   }
 
-  /* 저장값을 시청 체계로 정리합니다. 이름·대화의 뜻은 그대로 두고 옛 부서·공간 이름만 지금 이름으로 바꿉니다. */
+  /* 저장값을 지금 비서실 체계로 정리합니다. 이름·대화의 뜻은 그대로 두고 옛 부서·공간 이름과 문구만 지금 것으로 바꿉니다. */
   function normalizeState(old) {
     if (!old || typeof old !== 'object') return { state: null, changed: false };
     var res = normalizeParts(old.parts);
@@ -270,7 +286,7 @@
     parts: Array.isArray(saved.parts) && saved.parts.length ? saved.parts : DEFAULT_PARTS.slice(),
     memos: Array.isArray(saved.memos) ? saved.memos : [
       { id: uid(), text: '주간 업무보고 초안 마련 — 목요일 오전까지', done: false, by: '모아', at: Date.now() - 6e5 },
-      { id: uid(), text: '시 홈페이지 개편 자료 정리해서 공유', done: false, by: '코다', at: Date.now() - 4e5 },
+      { id: uid(), text: '비서실 안내 페이지 개편 자료 정리해서 공유', done: false, by: '코다', at: Date.now() - 4e5 },
       { id: uid(), text: '회의실 예약 · 방문객 안내 준비', done: true, by: '하루', at: Date.now() - 2e5 }
     ],
     chat: Array.isArray(saved.chat) ? saved.chat.slice(-60) : [],
@@ -469,15 +485,15 @@
     var act = activeParts();
     var n = act.length;
     var headline = n === 0
-      ? '시장님, 지금은 모든 부서가 퇴근했어요'
-      : '시장님, ' + n + '개 부서가 근무 중이에요';
+      ? '대표님, 지금은 모든 부서가 퇴근했어요'
+      : '대표님, ' + n + '개 부서가 근무 중이에요';
 
     host.innerHTML =
       '<div class="office-main">' +
         '<section class="card hero">' +
-          '<span class="tag">청사</span>' +
+          '<span class="tag">공간</span>' +
           '<h2>' + esc(headline) + '</h2>' +
-          '<p>청사 공간이나 담당 부서를 누르면 최근 업무 현황을 볼 수 있어요.</p>' +
+          '<p>비서실 공간이나 담당 부서를 누르면 최근 업무 현황을 볼 수 있어요.</p>' +
         '</section>' +
         '<div class="chips">' +
           '<button type="button" class="chip dark' + (S.motion ? '' : ' is-off') + '" data-act="motion" aria-pressed="' + (S.motion ? 'true' : 'false') + '">' +
@@ -490,7 +506,7 @@
           '<div class="map" id="map">' +
             '<picture>' +
               '<source srcset="assets/office-diorama.webp" type="image/webp" />' +
-              '<img src="assets/office-diorama.jpg" srcset="assets/office-diorama@700.jpg 700w, assets/office-diorama.jpg 1402w" sizes="(min-width: 900px) 700px, 100vw" width="1402" height="1122" alt="아사월 비서실 3D 아이소메트릭 청사" fetchpriority="high" decoding="async" />' +
+              '<img src="assets/office-diorama.jpg" srcset="assets/office-diorama@700.jpg 700w, assets/office-diorama.jpg 1402w" sizes="(min-width: 900px) 700px, 100vw" width="1402" height="1122" alt="아사월 비서실 3D 아이소메트릭 공간" fetchpriority="high" decoding="async" />' +
             '</picture>' +
             pinsHTML() +
             '<div class="bubble" id="mapBubble"></div>' +
@@ -545,7 +561,7 @@
   function partRowsHTML() {
     var act = activeParts();
     if (!act.length) {
-      return '<div class="empty">모든 부서가 퇴근했어요.<br>부서 탭에서 AI 공무원을 다시 켤 수 있어요.</div>';
+      return '<div class="empty">모든 부서가 퇴근했어요.<br>부서 탭에서 AI 직원을 다시 켤 수 있어요.</div>';
     }
     return act.map(function (p) {
       return '<button type="button" class="row" data-act="pin" data-space="' + p.id + '">' +
@@ -628,7 +644,7 @@
     var p = partById(sp.id);
     if (!p) {
       openSheet(sp.label,
-        '<p class="sheet-note">아직 이 자리에 담당 부서가 없어요. 부서 탭에서 AI 공무원을 임명해 보세요.</p>' +
+        '<p class="sheet-note">아직 이 자리에 담당 부서가 없어요. 부서 탭에서 AI 직원을 임명해 보세요.</p>' +
         '<div class="sheet-actions">' +
           '<button type="button" class="btn primary" data-act="go-workshop">부서 탭으로 가기</button>' +
           '<button type="button" class="btn" data-act="close-sheet">닫기</button>' +
@@ -659,7 +675,7 @@
         '<input id="setName" maxlength="12" value="' + esc(S.name) + '" /></div>' +
       '<div class="field"><label for="setOwner">소개</label>' +
         '<input id="setOwner" maxlength="30" value="' + esc(S.owner) + '" /></div>' +
-      '<div class="field"><label for="setRoom">청사 코드 (같은 이름이면 실시간으로 이어져요)</label>' +
+      '<div class="field"><label for="setRoom">비서실 코드 (같은 이름이면 실시간으로 이어져요)</label>' +
         '<input id="setRoom" maxlength="32" value="' + esc(S.room) + '" /></div>' +
       '<div class="field"><label>색상</label><div class="swatches" id="setSwatches">' +
         PALETTE.map(function (c) {
@@ -669,7 +685,7 @@
         '<button type="button" class="btn primary" data-act="save-settings">저장</button>' +
         '<button type="button" class="btn" data-act="copy-invite">초대 링크 복사</button>' +
       '</div>' +
-      '<p class="hint">설정은 이 브라우저에 저장돼요. 청사 코드를 바꾸면 새 청사로 이어집니다.</p>',
+      '<p class="hint">설정은 이 브라우저에 저장돼요. 비서실 코드를 바꾸면 새 비서실로 이어집니다.</p>',
       function (root) {
         $$('.swatch', root).forEach(function (b) {
           b.addEventListener('click', function () {
@@ -682,15 +698,15 @@
 
   function openAddPart(editId) {
     var p = editId ? partById(editId) : null;
-    var roles = ['기획전략실장', '디지털정보실 주무관', '행정지원실장', '공보담당관', '민원응대팀', '정책연구관'];
-    openSheet(p ? 'AI 공무원 인사기록' : 'AI 공무원 임명',
+    var roles = ['기획전략실장', '디지털정보실 주무관', '행정지원실장', '홍보담당', '손님응대 담당', '자료조사 담당'];
+    openSheet(p ? 'AI 직원 인사기록' : 'AI 직원 임명',
       '<div class="field"><label for="apName">이름</label>' +
         '<input id="apName" maxlength="10" placeholder="예: 모아" value="' + esc(p ? p.name : '') + '" /></div>' +
       '<div class="field"><label for="apRole">소속 · 직위</label>' +
         '<input id="apRole" maxlength="16" placeholder="예: 기획전략실장" value="' + esc(p ? p.role : '') + '" list="roleList" />' +
         '<datalist id="roleList">' + roles.map(function (r) { return '<option value="' + r + '">'; }).join('') + '</datalist></div>' +
       '<div class="field"><label for="apStatus">지금 하는 일</label>' +
-        '<input id="apStatus" maxlength="40" placeholder="예: 내년 예산안 검토 중" value="' + esc(p ? p.status : '') + '" /></div>' +
+        '<input id="apStatus" maxlength="40" placeholder="예: 이번 주 일정 정리 중" value="' + esc(p ? p.status : '') + '" /></div>' +
       '<div class="field"><label>색상</label><div class="swatches" id="apSwatches">' +
         PALETTE.map(function (c) {
           var cur = p ? p.accent === c : c === '#7b61d9';
@@ -746,7 +762,7 @@
     var p = partById(id);
     if (!p) return;
     openSheet('전출 보내기',
-      '<p class="sheet-note">' + esc(p.name) + ' 님을 이 청사에서 전출 보낼까요? 지시메모와 대화는 그대로 남습니다.</p>' +
+      '<p class="sheet-note">' + esc(p.name) + ' 님을 이 비서실에서 전출 보낼까요? 지시메모와 대화는 그대로 남습니다.</p>' +
       '<div class="sheet-actions">' +
         '<button type="button" class="btn danger" data-act="remove-part" data-part="' + id + '">전출 보내기</button>' +
         '<button type="button" class="btn" data-act="close-sheet">취소</button>' +
@@ -781,7 +797,7 @@
           '<div class="messages" id="messages" aria-live="polite"></div>' +
           '<div class="quick-row" id="quickRow"></div>' +
           '<form class="composer" id="composer" autocomplete="off">' +
-            '<input id="chatInput" maxlength="400" placeholder="부서에 지시하거나 시장님 말씀을 남겨 보세요" aria-label="메시지" />' +
+            '<input id="chatInput" maxlength="400" placeholder="부서에 지시하거나 대표님 말씀을 남겨 보세요" aria-label="메시지" />' +
             '<button type="submit" id="sendBtn">전송</button>' +
           '</form>' +
         '</section>' +
@@ -789,7 +805,7 @@
           '<section class="card side-card">' +
             '<div class="side-head"><h3>이 방의 부서</h3><span id="partyCount"></span></div>' +
             '<div class="rows" id="partyRows"></div>' +
-            '<p class="hint" style="padding:6px 2px 10px">빠른 지시로 대화를 시작해 보세요. 답장은 담당 공무원이 직접 남깁니다.</p>' +
+            '<p class="hint" style="padding:6px 2px 10px">빠른 지시로 대화를 시작해 보세요. 답장은 담당 직원이 직접 남깁니다.</p>' +
           '</section>' +
         '</aside>' +
       '</div>';
@@ -812,7 +828,7 @@
 
   function renderChatHead() {
     var sub = $('#chatSub');
-    if (sub) sub.textContent = 'AI 공무원 ' + activeParts().length + '명' + (Object.keys(remotes).length ? ' · 피클 ' + Object.keys(remotes).length + '명' : '');
+    if (sub) sub.textContent = 'AI 직원 ' + activeParts().length + '명' + (Object.keys(remotes).length ? ' · 피클 ' + Object.keys(remotes).length + '명' : '');
     var party = $('#chatParty');
     if (!party) return;
     var act = activeParts();
@@ -841,7 +857,7 @@
         '<span class="row-sub">' + esc(r.owner || '다른 피클') + '</span></span>' +
         '<span class="state-dot"></span></div>';
     });
-    if (!html) html = '<div class="empty">지금은 조용해요. 부서 탭에서 AI 공무원을 켜 보세요.</div>';
+    if (!html) html = '<div class="empty">지금은 조용해요. 부서 탭에서 AI 직원을 켜 보세요.</div>';
     host.innerHTML = html;
     var pc = $('#partyCount');
     if (pc) pc.textContent = act.length + '명';
@@ -850,7 +866,7 @@
   function renderQuick() {
     var row = $('#quickRow');
     if (!row) return;
-    var qs = ['안녕하세요', '오늘 일정 알려줘', '진행 상황 보고해줘', '민원 처리 현황 알려줘'];
+    var qs = ['안녕하세요', '오늘 일정 알려줘', '진행 상황 보고해줘', '시스템 점검 상황 알려줘'];
     row.innerHTML = qs.map(function (q) {
       return '<button type="button" class="quick" data-act="quick" data-text="' + esc(q) + '">' + esc(q) + '</button>';
     }).join('');
@@ -860,7 +876,7 @@
     var host = $('#messages');
     if (!host) return;
     if (!S.chat.length) {
-      host.innerHTML = '<div class="empty">아직 대화가 없어요.<br>아래에 지시를 남기면 담당 공무원이 답합니다.</div>';
+      host.innerHTML = '<div class="empty">아직 대화가 없어요.<br>아래에 지시를 남기면 담당 직원이 답합니다.</div>';
       return;
     }
     host.innerHTML = S.chat.map(function (m) {
@@ -902,7 +918,7 @@
     if (cat === 'chief') return /비서|지휘/.test(r);
     if (cat === 'plan') return /기획|예산|일정|계획|의전|조례/.test(r);
     if (cat === 'dev') return /정보|통신|전산|개발|리서치|조사|분석|정책|통계/.test(r);
-    if (cat === 'ops') return /총무|운영|관리|민원|공보|홍보|서무/.test(r);
+    if (cat === 'ops') return /총무|운영|관리|응대|손님|공보|홍보|서무/.test(r);
     return false;
   }
 
@@ -912,9 +928,9 @@
     if (!act.length) return null;
     var want = null;
     if (/안녕|하이|반가|수고|고마|감사/.test(t)) want = 'chief';
-    else if (/일정|스케줄|회의|캘린더|약속|계획|날짜|예산|추경|조례|시의회|의전|보고/.test(t)) want = 'plan';
-    else if (/정보|전산|홈페이지|시스템|개발|리서치|조사|자료|분석|정책|통계|버그/.test(t)) want = 'dev';
-    else if (/총무|민원|시설|비품|배송|택배|예약|구매|정리|준비|다과|공보|홍보|보도/.test(t)) want = 'ops';
+    else if (/일정|스케줄|회의|캘린더|약속|계획|날짜|예산|추경|조례|보고서|의전|보고/.test(t)) want = 'plan';
+    else if (/정보|전산|홈페이지|시스템|연동|자동화|개발|리서치|조사|자료|분석|정책|통계|버그/.test(t)) want = 'dev';
+    else if (/총무|응대|손님|시설|비품|배송|택배|예약|구매|정리|준비|다과|공보|홍보|보도/.test(t)) want = 'ops';
     var p = want ? act.filter(function (x) { return roleMatches(x, want); })[0] : null;
     if (p) return p;
     return act[Math.floor(Math.random() * act.length)];
@@ -997,8 +1013,8 @@
 
     host.innerHTML =
       '<div class="workshop-grid">' + cards +
-        '<button type="button" class="add-part" data-act="add-part">＋ AI 공무원 임명</button>' +
-        '<p class="hint">부서를 켜고 끄면 청사 핀과 결재현황에 바로 반영됩니다. 꺼 둔 부서는 대화에 답하지 않습니다.</p>' +
+        '<button type="button" class="add-part" data-act="add-part">＋ AI 직원 임명</button>' +
+        '<p class="hint">부서를 켜고 끄면 공간 핀과 결재현황에 바로 반영됩니다. 꺼 둔 부서는 대화에 답하지 않습니다.</p>' +
       '</div>';
   }
 
@@ -1027,7 +1043,7 @@
             '<span class="phase-val">Lv.' + (r.level || 2) + ' · 접속 중</span>' +
           '</div>';
         }).join('')
-      : '<div class="empty">아직 함께 접속한 피클이 없어요.<br>초대 링크를 보내면 같은 청사에서 만날 수 있어요.</div>';
+      : '<div class="empty">아직 함께 접속한 피클이 없어요.<br>초대 링크를 보내면 같은 비서실에서 만날 수 있어요.</div>';
 
     host.innerHTML =
       '<div class="status-grid">' +
@@ -1054,7 +1070,7 @@
         '<section class="card side-card span-2">' +
           '<div class="side-head"><h3>시스템</h3><span>' + (netState === 'live' ? 'LIVE' : netState === 'connecting' ? '연결 중' : '로컬') + '</span></div>' +
           '<div class="kv"><span>실시간 연결</span><b>' + (netState === 'live' ? 'MQTT 연결됨' : netState === 'connecting' ? '브로커 찾는 중' : '이 브라우저 안에서만') + '</b></div>' +
-          '<div class="kv"><span>청사 코드</span><b>' + esc(S.room) + '</b></div>' +
+          '<div class="kv"><span>비서실 코드</span><b>' + esc(S.room) + '</b></div>' +
           '<div class="kv"><span>저장 방식</span><b>localStorage · 최근 60개 대화</b></div>' +
           '<div class="kv"><span>모션</span><b>' + (S.motion ? 'ON' : 'OFF') + '</b></div>' +
         '</section>' +
@@ -1097,7 +1113,7 @@
             '<div class="side-head"><h3>지시 보드</h3><span>' + done + '/' + items.length + ' 완료</span></div>' +
             '<div class="kv"><span>미결 지시</span><b>' + (items.length - done) + '개</b></div>' +
             '<div class="kv"><span>오늘 접수</span><b>' + items.filter(function (m) { return new Date(m.at || 0).toDateString() === new Date().toDateString(); }).length + '개</b></div>' +
-            '<p class="hint" style="padding:10px 2px">지시메모는 이 청사에 함께 있는 피클과 실시간으로 맞춰집니다.</p>' +
+            '<p class="hint" style="padding:10px 2px">지시메모는 이 비서실에 함께 있는 피클과 실시간으로 맞춰집니다.</p>' +
           '</section>' +
         '</aside>' +
       '</div>';
@@ -1277,7 +1293,7 @@
   if (S.chat.length === 0) {
     S.chat.push({
       id: uid(), mine: false, name: '모아', role: '기획전략실장', accent: '#5b76e8',
-      text: '시장님, 이번 주 일정표 정리해서 올려두었습니다. 확인해 보시겠습니까?',
+      text: '대표님, 이번 주 일정표 정리해서 올려두었습니다. 확인해 보시겠습니까?',
       at: Date.now() - 42e5
     });
     S.chat.push({
