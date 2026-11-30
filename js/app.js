@@ -6,8 +6,8 @@
 (function () {
   'use strict';
 
-  var LS_KEY = 'cityhall-office-v9';
-  var LEGACY_KEYS = ['cityhall-office-v8', 'cityhall-office-v7', 'cityhall-office-v6', 'cityhall-office-v5', 'cream-office-v4'];
+  var LS_KEY = 'cityhall-office-v10';
+  var LEGACY_KEYS = ['cityhall-office-v9', 'cityhall-office-v8', 'cityhall-office-v7', 'cityhall-office-v6', 'cityhall-office-v5', 'cream-office-v4'];
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 
@@ -40,9 +40,9 @@
     { id: 'chief', name: '크림', role: '비서실장', zone: '비서실', accent: '#e85aa6', on: true,
       status: '대표님 지시를 기다리는 중', line: '오늘 일정과 결재 서류는 제가 정리해 두겠습니다.', anchor: [53, 18] },
     { id: 'plan', name: '모아', role: '기획전략실장', zone: '기획전략실', accent: '#5b76e8', on: true,
-      status: '이번 주 핵심 일정과 우선순위 정리 중', line: '이번 주 일정과 할 일, 우선순위대로 정리해 올리겠습니다.', anchor: [31, 47] },
+      status: '공연·예매일 주간 일정 관리 중', line: '공연·전시와 예매일 일정은 이번 주 기준으로 정리해 두겠습니다.', anchor: [31, 47] },
     { id: 'dev', name: '코다', role: '디지털정보실 주무관', zone: '디지털정보실', accent: '#e9932f', on: true,
-      status: '비서실 시스템 연동과 자동화 점검 중', line: '비서실 시스템 점검 결과는 오후에 보고드리겠습니다.', anchor: [47, 53] },
+      status: '12/1(화) 13:30 AI·IT 소식 준비 중', line: '화요일 13:30 AI·IT 소식 보고 자료를 준비하고 있습니다.', anchor: [47, 53] },
     { id: 'ops', name: '하루', role: '행정지원실장', zone: '행정지원실', accent: '#2aa98a', on: true,
       status: '비서실 운영 지원과 손님 응대 준비 중', line: '회의 준비와 방문객 안내는 제가 챙겼습니다.', anchor: [64, 44] }
   ];
@@ -55,6 +55,25 @@
     { id: 'ops', label: '행정지원실', x: 64.5, y: 51, kind: 'part' },
     { id: 'lounge', label: '휴게실', x: 77.5, y: 71.5, kind: 'room' }
   ];
+
+  /* 상황판 시범 반영: 부서가 지금 맡은 일. 공개해도 되는 업무만 올립니다. */
+  var BOARD_TASKS = [
+    { id: 'ai-it', icon: '🤖', title: '화요일 AI·IT 소식', by: '코다', part: '디지털정보실', state: '예정', tone: 'plan',
+      note: '12/1(화) 13:30 첫 정기 보고 예정 · 최신 AI·IT 핵심 동향 3건 및 원문 링크 정리' },
+    { id: 'coupon', icon: '🎟️', title: '드래곤빌리지3 새 쿠폰 감시', by: '크림', part: '비서실', state: '감시 중', tone: 'live',
+      note: '1시간마다 새 쿠폰 확인 중 · 매주 수요일 14:00 주간 요약' },
+    { id: 'seoul', icon: '🎭', title: '목요일 서울 공연·카페 추천', by: '모아', part: '기획전략실', state: '예정', tone: 'plan',
+      note: '매주 목요일 13:00 서울 공연·전시 및 카페 추천' },
+    { id: 'happy-ending', icon: '🎟️', title: '어쩌면 해피엔딩 2027 예매일', by: '모아', part: '기획전략실', state: '점검 완료', tone: 'done',
+      note: '11/30(월) 10:00 확인 완료 · 아직 티켓 오픈 공지 없음' }
+  ];
+
+  /* 저장값에 남은 옛 부서 상태를 지금 상황판 기준으로 한 번 맞춥니다(사용자가 직접 고친 뒤에는 건드리지 않음). */
+  var BOARD_VER = 1;
+  var BOARD_STATUS = {
+    dev: { status: '12/1(화) 13:30 AI·IT 소식 준비 중', line: '화요일 13:30 AI·IT 소식 보고 자료를 준비하고 있습니다.' },
+    plan: { status: '공연·예매일 주간 일정 관리 중', line: '공연·전시와 예매일 일정은 이번 주 기준으로 정리해 두겠습니다.' }
+  };
 
   var ROOMS = {
     meeting: {
@@ -255,14 +274,29 @@
     var owner = old.owner === '아사월님의 비서' ? '아사월님의 비서실' : old.owner;
     var memosChanged = renameList(old.memos, 'text');
     var chatChanged = renameList(old.chat, 'text', true);
+
+    var boardVer = Number(old.boardVer) || 0;
+    var boardChanged = false;
+    if (boardVer < BOARD_VER && Array.isArray(res.parts)) {
+      res.parts.forEach(function (p) {
+        var fix = p && BOARD_STATUS[p.id];
+        if (!fix) return;
+        if (p.status !== fix.status) { p.status = fix.status; boardChanged = true; }
+        if (p.line !== fix.line) { p.line = fix.line; boardChanged = true; }
+      });
+      boardVer = BOARD_VER;
+      boardChanged = true;
+    }
+
     return {
-      changed: res.changed || memosChanged || chatChanged || owner !== old.owner,
+      changed: res.changed || memosChanged || chatChanged || owner !== old.owner || boardChanged,
       state: {
         name: old.name,
         owner: owner,
         accent: old.accent, room: old.room,
         motion: old.motion, parts: res.parts,
-        memos: old.memos, chat: normalizeChat(old.chat), memoRev: old.memoRev
+        memos: old.memos, chat: normalizeChat(old.chat), memoRev: old.memoRev,
+        boardVer: boardVer
       }
     };
   }
@@ -295,7 +329,8 @@
       { id: uid(), text: '회의실 예약 · 방문객 안내 준비', done: true, by: '하루', at: Date.now() - 2e5 }
     ],
     chat: Array.isArray(saved.chat) ? saved.chat.slice(-60) : [],
-    memoRev: saved.memoRev || Date.now()
+    memoRev: saved.memoRev || Date.now(),
+    boardVer: Number(saved.boardVer) || BOARD_VER
   };
   S.parts.forEach(function (p) {
     if (!p.anchor) {
@@ -308,7 +343,7 @@
     store.set(LS_KEY, JSON.stringify({
       name: S.name, owner: S.owner, accent: S.accent, room: S.room,
       motion: S.motion, parts: S.parts, memos: S.memos.slice(0, 80),
-      chat: S.chat.slice(-60), memoRev: S.memoRev
+      chat: S.chat.slice(-60), memoRev: S.memoRev, boardVer: S.boardVer
     }));
   }
   var saveTimer = null;
@@ -1039,6 +1074,19 @@
       '</div>';
     }).join('');
 
+    var boardHTML = BOARD_TASKS.map(function (t) {
+      return '<div class="task">' +
+        '<span class="task-icon" aria-hidden="true">' + t.icon + '</span>' +
+        '<div class="task-main">' +
+          '<div class="task-title">' + esc(t.title) + '</div>' +
+          '<div class="task-meta">' + esc(t.by) + ' · ' + esc(t.part) + '</div>' +
+          '<div class="task-note">' + esc(t.note) + '</div>' +
+        '</div>' +
+        '<span class="state-pill is-' + t.tone + '">' + esc(t.state) + '</span>' +
+      '</div>';
+    }).join('');
+    var boardOpen = BOARD_TASKS.filter(function (t) { return t.tone !== 'done'; }).length;
+
     var picklesHTML = remoteList.length
       ? remoteList.map(function (r) {
           return '<div class="phase">' +
@@ -1063,6 +1111,10 @@
             '<div class="stat"><b>' + remoteList.length + '</b><span>연결된 피클</span></div>' +
             '<div class="stat"><b>' + S.memos.filter(function (m) { return !m.done; }).length + '</b><span>미결 지시</span></div>' +
           '</div>' +
+        '</section>' +
+        '<section class="card side-card span-2">' +
+          '<div class="side-head"><h3>업무 상황판</h3><span>' + BOARD_TASKS.length + '건 · 진행 ' + boardOpen + '건</span></div>' +
+          '<div class="board">' + boardHTML + '</div>' +
         '</section>' +
         '<section class="card side-card">' +
           '<div class="side-head"><h3>부서 근무 현황</h3><span>' + act.length + '/' + S.parts.length + ' 근무</span></div>' +
