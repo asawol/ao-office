@@ -16,7 +16,7 @@
    ⚠ 공개 저장소입니다. 개인정보·전화번호·금융·부고·개인 구매 내역은 절대 넣지 마세요.
    ───────────────────────────────────────────── */
 window.ASAWOL_BOARD_DATA = {
-  updatedAt: '2026-11-30T21:52:00+09:00',
+  updatedAt: '2026-12-01T13:30:00+09:00',
   footer: '월~금 13:30 정기 보고 기준',
 
   items: [
@@ -39,10 +39,13 @@ window.ASAWOL_BOARD_DATA = {
       title: 'AI·IT·SNS(X·스레드) 소식',
       by: '코다',
       part: '디지털정보실',
-      state: '예정',
-      tone: 'plan',
-      summary: '12/1(화) 13:30 첫 보고 예정 · X·스레드 등에서 많이 검색되는 AI·IT·SNS 핫이슈',
-      lastReport: null
+      state: '보고 완료',
+      tone: 'done',
+      summary: '앤트로픽·오픈AI 개발 속도 제한 선언, 오픈AI-애플 맞소송, AI 전화·쇼핑 에이전트 확산, 구글 AI 학습 거부 도입',
+      lastReport: {
+        at: '2026-12-01T13:30:00+09:00',
+        text: '12/1(화) X·IT 커뮤니티 화제 4건 보고 완료 (안전 속도 제한, 애플-오픈AI 맞소송, AI 전화·결제 에이전트, 구글 학습 거부 옵션)'
+      }
     },
     {
       id: 'wed-people-news',
@@ -116,8 +119,8 @@ window.ASAWOL_BOARD_DATA = {
       line: '목요일 한화 3사 전망과 금요일 서울 공연·카페, 예매일까지 챙겨 두겠습니다.'
     },
     dev: {
-      status: '12/1 화 13:30 AI·IT·SNS 소식 준비 중',
-      line: '화요일 13:30 AI·IT·SNS 소식 자료를 준비하고 있습니다.'
+      status: '12/1 화 13:30 AI·IT·SNS 소식 보고 완료',
+      line: '이번 주 화제의 AI·IT·SNS 소식 4건을 정리해 대표님께 올려드렸습니다.'
     },
     ops: {
       status: '월요일 보령·공무원 소식 담당',
