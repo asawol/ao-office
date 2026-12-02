@@ -16,7 +16,7 @@
    ⚠ 공개 저장소입니다. 개인정보·전화번호·금융·부고·개인 구매 내역은 절대 넣지 마세요.
    ───────────────────────────────────────────── */
 window.ASAWOL_BOARD_DATA = {
-  updatedAt: '2026-12-01T13:30:00+09:00',
+  updatedAt: '2026-12-02T13:30:00+09:00',
   footer: '월~금 13:30 정기 보고 기준',
 
   items: [
@@ -54,10 +54,13 @@ window.ASAWOL_BOARD_DATA = {
       title: '유리사·김종성(달문) 소식',
       by: '디지털정보실 코다',
       part: '인물·SNS',
-      state: '예정',
-      tone: 'plan',
-      summary: '12/2(수) 13:30 첫 확인 예정 · 유리사(@risa.yu)·김종성(@dalmoomoo) 새 소식 있을 때만 보고',
-      lastReport: null
+      state: '점검 완료',
+      tone: 'done',
+      summary: '유리사(@risa.yu)·김종성(@dalmoomoo) SNS·웹 전반 확인 · 최근 1주 새 소식 없음',
+      lastReport: {
+        at: '2026-12-02T13:30:00+09:00',
+        text: '12/2(수) 유리사·김종성(달문) SNS 및 웹 새 소식 확인 완료 (특이 새 소식 없음)'
+      }
     },
     {
       id: 'thu-hanwha',
@@ -119,8 +122,8 @@ window.ASAWOL_BOARD_DATA = {
       line: '목요일 한화 3사 전망과 금요일 서울 공연·카페, 예매일까지 챙겨 두겠습니다.'
     },
     dev: {
-      status: '12/1 화 13:30 AI·IT·SNS 소식 보고 완료',
-      line: '이번 주 화제의 AI·IT·SNS 소식 4건을 정리해 대표님께 올려드렸습니다.'
+      status: '12/2 수 13:30 유리사·김종성 소식 확인 완료',
+      line: '유리사(@risa.yu)·김종성(@dalmoomoo) SNS와 웹 새 글을 확인했고, 이번 주 특이 소식은 없었습니다.'
     },
     ops: {
       status: '월요일 보령·공무원 소식 담당',
